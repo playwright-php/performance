@@ -12,11 +12,21 @@
     
     <script src="data:text/javascript;base64,Y29uc29sZS5sb2coJ1Rlc3Qgc2NyaXB0IGxvYWRlZCcpOw=="></script>
     <script>
-        // Simulate a blocking task
-        const start = performance.now();
-        while (performance.now() - start < 60) {
-            // Block for ~60ms to trigger TBT
-        }
+        // Simulate a 100 ms blocking task once the page has painted. TBT only
+        // counts long tasks after First Contentful Paint, and Chromium does not
+        // reliably report a long task that runs while the document is first parsed.
+        new PerformanceObserver((list, observer) => {
+            if (0 === list.getEntriesByName('first-contentful-paint').length) {
+                return;
+            }
+            observer.disconnect();
+            setTimeout(() => {
+                const start = performance.now();
+                while (performance.now() - start < 100) {
+                    // Block the main thread
+                }
+            }, 0);
+        }).observe({type: 'paint', buffered: true});
     </script>
 </body>
 </html>
