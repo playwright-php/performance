@@ -101,13 +101,13 @@ final class PerformanceMonitorFunctionalTest extends TestCase
         $filePath = 'file://'.self::$fixturesPath.'/page-with-resources.html';
         $monitor->navigate($filePath);
 
-        // Wait for the blocking task to complete
+        // Wait for the first paint and the blocking task to complete
         sleep(1);
 
         $vitals = $monitor->collectCoreWebVitals();
 
-        // The page has a ~60ms blocking task, so TBT should be > 0
-        // Note: TBT only counts tasks > 50ms, so a 60ms task adds ~10ms to TBT
+        // The page runs a ~100ms blocking task after First Contentful Paint, so TBT should be > 0
+        // Note: TBT only counts the time beyond 50ms, so a 100ms task adds ~50ms to TBT
         $this->assertGreaterThan(0, $vitals->tbt, 'TBT should be measured for blocking tasks');
 
         $browser->close();
